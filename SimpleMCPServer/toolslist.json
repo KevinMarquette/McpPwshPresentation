@@ -7,13 +7,13 @@
         "inputSchema": {
             "type": "object",
             "properties": {
-            "location": {
-                "type": "string",
-                "description": "City name or zip code"
-            }
+                "location": {
+                    "type": "string",
+                    "description": "City name or zip code"
+                }
             },
             "required": ["location"]
-        }
+            }
         }
     ]
 }
