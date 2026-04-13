@@ -114,17 +114,19 @@ Claude Desktop, VS Code, Cursor — the app the human is using
 
 <div class="secondary-list">
 
-## Client
+## MCP Client
 The piece inside the host that speaks MCP
 
 </div>
 
 <div class="quaternary-list">
 
-## Server
+## MCP Server
 The thing **you** build — exposes tools the LLM can call
 
 </div>
+
+![Host to MCP component relationship](mcp-flow.png)
 
 ---
 
@@ -534,9 +536,8 @@ function Out-Log {
 <div class="quaternary-list">
 
 - `Get-ServiceStatus`
-- `Get-RecentEventLog`
-- `Test-PortOpen`
-- ... or suggest one
+- `Get-OpenConnections`
+- ... or suggest something simple
 
 </div>
 
@@ -562,6 +563,20 @@ function Out-Log {
 - **Inventory** — *"what servers are in the prod web pool"*
 - **Log searches** — *"find errors for correlation ID X"*
 - **Runbook triggers** — *"restart the known-flaky service"*
+
+</div>
+
+---
+
+# Design for Agents
+
+<div class="primary-list">
+
+## Don't expose full APIs
+
+AIP agents are not going to write complex JSON bodies.
+They want simple inputs.
+Wrap them in tools that do one thing well.
 
 </div>
 
