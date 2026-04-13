@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\"TemperatureCelsius\":28,\"Condition\":\"Partly Cloudy, with a chance of meatballs\",\"HumidityPercent\":46,\"Location\":\"Bellevue\"}"
+            }
+        ]
+    }
+}
