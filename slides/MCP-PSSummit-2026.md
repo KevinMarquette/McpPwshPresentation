@@ -52,7 +52,7 @@ Sponsor thank-you up front while everyone is still paying attention.
 
 # "Just Let It Run the Command!"
 
-The obvious answer — and the scary one.
+The obvious answer and the scary one.
 
 <div class="callout tertiary">
 
@@ -94,10 +94,10 @@ A standard protocol for giving LLMs <span class="primary">controlled</span> acce
 <div class="primary-list">
 
 - **Open protocol** released by Anthropic in late 2024
-- Supported by Claude, ChatGPT, Cursor, VS Code, Windsurf, and more every month
-- **Open spec** — anyone can build a client or server
-- **No lock-in** — one server works with every host that speaks MCP
-- **Growing ecosystem** — thousands of community servers already exist (GitHub, Slack, databases, cloud APIs, …)
+- Supported by Claude, ChatGPT, Cursor, VS Code, Windsurf, ...
+- **Open spec** anyone can build a client or server
+- **No lock-in** one server works with every host that speaks MCP
+- **Growing ecosystem** thousands of community servers already exist (GitHub, Slack, databases, cloud APIs, …)
 
 </div>
 
@@ -105,10 +105,13 @@ A standard protocol for giving LLMs <span class="primary">controlled</span> acce
 
 # Three Roles
 
+<div class="columns">
+<div>
+
 <div class="primary-list">
 
 ## Host
-Claude Desktop, VS Code, Cursor — the app the human is using
+Claude Desktop, VS Code, Cursor: the app the human is using
 
 </div>
 
@@ -122,11 +125,15 @@ The piece inside the host that speaks MCP
 <div class="quaternary-list">
 
 ## MCP Server
-The thing **you** build — exposes tools the LLM can call
+The thing **you** build, exposes tools the LLM can call
+
+</div>
 
 </div>
 
 ![Host to MCP component relationship](mcp-flow.png)
+
+</div>
 
 ---
 
@@ -138,13 +145,13 @@ The thing **you** build — exposes tools the LLM can call
 | **Resources** | Data the LLM can read | |
 | **Prompts** | Reusable prompt templates | |
 
-<div class="small muted center">We're focused on Tools — that's where the PowerShell lives.</div>
+<div class="small muted center">We're focused on Tools, that's where the PowerShell lives.</div>
 
 ---
 
 # Let's See One in Action
 
-*(live demo: existing MCP server in Claude Desktop)*
+*(live demo: existing MCP server)*
 
 <div class="secondary-list">
 
@@ -277,7 +284,7 @@ One `switch` statement is your entire protocol handler.
 
 ---
 
-# `initialize` — The Handshake
+# `initialize` The Handshake
 
 ```json
 {
@@ -295,7 +302,7 @@ One `switch` statement is your entire protocol handler.
 
 ---
 
-# `tools/list` — The Menu
+# `tools/list` The Menu
 
 ```json
 {
@@ -375,7 +382,7 @@ function Get-Weather {
 }
 ```
 
-*Mocked — but it's a real PowerShell function.*
+*Mocked, but it's a real PowerShell function.*
 
 ---
 
@@ -413,9 +420,9 @@ function Invoke-Tool {
 
 <div class="tertiary-list">
 
-- `text` — most common
-- `image` — base64 encoded
-- `resource` — pointer to something bigger
+- `text` most common
+- `image` base64 encoded
+- `resource` pointer to something bigger
 
 </div>
 
@@ -452,7 +459,7 @@ function Invoke-Tool {
 
 ### 🚫 Bad
 
-`Invoke-Expression $Command` — arbitrary execution
+`Invoke-Expression $Command`  arbitrary execution
 
 </div>
 
@@ -557,12 +564,12 @@ function Out-Log {
 
 <div class="quaternary-list">
 
-- **AD lookups** — *"who is this user and what groups are they in"*
-- **Ticket creation** — *"file a ServiceNow incident for this"*
-- **Change approvals** — *"is this server under a change freeze"*
-- **Inventory** — *"what servers are in the prod web pool"*
-- **Log searches** — *"find errors for correlation ID X"*
-- **Runbook triggers** — *"restart the known-flaky service"*
+- **AD lookups** *"who is this user and what groups are they in"*
+- **Ticket creation** *"file a ServiceNow incident for this"*
+- **Change approvals** *"is this server under a change freeze"*
+- **Inventory** *"what servers are in the prod web pool"*
+- **Log searches** *"find errors for correlation ID X"*
+- **Runbook triggers** *"restart the known-flaky service"*
 
 </div>
 
@@ -591,7 +598,7 @@ npx @modelcontextprotocol/inspector pwsh -NoLogo -NoProfile -Command './/MCPServ
 ```
 
 - Visual UI for listing tools, sending requests, viewing responses
-- No client config needed — just point it at your server
+- No client config needed, just point it at your server
 
 ---
 
@@ -611,11 +618,11 @@ npx @modelcontextprotocol/inspector pwsh -NoLogo -NoProfile -Command './/MCPServ
 
 <div class="primary-list">
 
-- **Resources** — expose read-only data to the LLM
-- **Prompts** — reusable prompt templates
-- **HTTP transport** — host it remotely for the whole team
-- **OAuth** — authenticate individual users
-- **Sampling** — let your server ask the LLM questions
+- **Resources** expose read-only data to the LLM
+- **Prompts** reusable prompt templates
+- **HTTP transport** host it remotely for the whole team
+- **OAuth** authenticate individual users
+- **Sampling** let your server ask the LLM questions
 
 </div>
 
@@ -635,7 +642,7 @@ npx @modelcontextprotocol/inspector pwsh -NoLogo -NoProfile -Command './/MCPServ
 
 # From Scripts to a Module
 
-We built everything from scratch — now let's skip the boilerplate.
+We built everything from scratch, now let's skip the boilerplate.
 
 <div class="secondary-list">
 
@@ -702,10 +709,10 @@ No `toolslist.json`. No `Invoke-Tool` switch. Just scripts.
 
 <div class="quaternary-list">
 
-- **JSON-RPC loop** — stdio and HTTP transports
-- **Tool discovery** — scans `tools/` and builds schemas from `Get-Help`
-- **Parameter validation** — types and mandatory flags enforced
-- **Resources & Prompts** — same convention-based discovery
+- **JSON-RPC loop**, stdio and HTTP transports
+- **Tool discovery**, scans `tools/` and builds schemas from `Get-Help`
+- **Parameter validation**, types and mandatory flags enforced
+- **Resources & Prompts**, same convention-based discovery
 
 </div>
 
@@ -721,10 +728,10 @@ No `toolslist.json`. No `Invoke-Tool` switch. Just scripts.
 
 <div class="secondary-list">
 
-1. **Copy-paste pain** — the gap between thinking and doing
-2. **A standard protocol** — JSON-RPC over stdio
-3. **A working server** — built live in PowerShell
-4. **Real tools, safely** — schemas as guardrails
+1. **Copy-paste pain** the gap between thinking and doing
+2. **A standard protocol** JSON-RPC over stdio
+3. **A working server** built live in PowerShell
+4. **Real tools, safely** schemas as guardrails
 
 </div>
 

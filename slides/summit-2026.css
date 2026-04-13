@@ -273,7 +273,7 @@ table thead th {
 /* Code — inline */
 :not(pre) > code {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   background: var(--tertiary-color);
   color: #ffffff;
   padding: var(--spacing-2xs) var(--spacing-md);
@@ -284,7 +284,7 @@ table thead th {
 /* Code — blocks */
 pre code {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   display: block;
   padding: var(--spacing-2xl) var(--spacing-3xl);
   border-radius: 12px;
