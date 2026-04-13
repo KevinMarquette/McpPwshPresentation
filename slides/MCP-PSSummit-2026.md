@@ -646,6 +646,14 @@ We built everything from scratch — now let's skip the boilerplate.
 
 </div>
 
+<div class="callout primary">
+
+### MCPServerPS Module
+
+Is a different module covered earlier today: https://github.com/daxian-dbw/MCPServerPS
+
+</div>
+
 ---
 
 # A Tool Is Just a Script
