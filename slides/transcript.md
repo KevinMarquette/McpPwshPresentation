@@ -83,6 +83,8 @@ MCP is an open protocol, released by Anthropic in late 2024. Since then it's bee
 
 It's an open spec. Anyone can build a client or a server. There's no lock-in. You build one server and it works with every host that speaks MCP.
 
+And there's already a huge ecosystem out there. Thousands of community-built MCP servers for things like GitHub, Slack, databases, cloud APIs — you name it. So before you build something, it's worth checking if someone has already published one. But the real power for us is building servers for *our* internal tools — the things nobody else can build for us. That's what we're going to focus on today.
+
 ---
 
 ### [Three Roles]

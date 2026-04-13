@@ -97,6 +97,7 @@ A standard protocol for giving LLMs <span class="primary">controlled</span> acce
 - Supported by Claude, ChatGPT, Cursor, VS Code, Windsurf, and more every month
 - **Open spec** — anyone can build a client or server
 - **No lock-in** — one server works with every host that speaks MCP
+- **Growing ecosystem** — thousands of community servers already exist (GitHub, Slack, databases, cloud APIs, …)
 
 </div>
 
