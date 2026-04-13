@@ -188,7 +188,19 @@ Task ExportPptx -Depends EnsureMarp, Clean -Description 'Export all decks (marp:
   foreach ($d in $decks) { Invoke-MarpExport -MarkdownPath $d.FullName -Format pptx }
 }
 
-Task ExportAll -Depends CopyTheme, ExportHtml, ExportPdf, ExportPptx -Description 'Run HTML, PDF, and PPTX exports for all decks' {}
+Task CopyPptxToRoot -Depends ExportPptx -Description 'Copy the main PPTX to the project root for easy access' {
+  $src = Join-Path $DistDir 'MCP-PSSummit-2026.pptx'
+  $dst = Join-Path $RootDir '..' 'MCP-PSSummit-2026.pptx' | Resolve-Path -ErrorAction SilentlyContinue
+  if (-not $dst) { $dst = Join-Path (Split-Path $RootDir -Parent) 'MCP-PSSummit-2026.pptx' }
+  if (Test-Path $src) {
+    Copy-Item -Path $src -Destination $dst -Force
+    Write-Host "Copied PPTX to project root: $dst" -ForegroundColor Green
+  } else {
+    Write-Warning "PPTX not found at $src — skipping copy to root"
+  }
+}
+
+Task ExportAll -Depends CopyTheme, ExportHtml, ExportPdf, CopyPptxToRoot -Description 'Run HTML, PDF, and PPTX exports for all decks' {}
 
 Task LaunchWebpages -Depends ExportHtml -Description 'Open the dist/ folder in the default file explorer' {
   Get-ChildItem -Path $DistDir -Recurse -Filter *.html | ForEach-Object { Invoke-Item $_.FullName }

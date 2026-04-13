@@ -420,7 +420,7 @@ function Invoke-Tool {
 
 # Demo Time
 
-## *"What's the weather in Seattle?"*
+## *"What's the weather in Bellevue?"*
 
 <div class="small muted center">Fingers crossed 🤞</div>
 
@@ -566,38 +566,16 @@ function Out-Log {
 
 ---
 
-# Propose vs. Execute
+# Testing With the MCP Inspector
 
-<div class="callout secondary">
+You don't need an LLM to test your server.
 
-### Propose
-The tool returns *what it **would** do.*
-LLM shows the user. User approves. User runs it.
-
-</div>
-
-<div class="callout quaternary">
-
-### Execute
-The tool does it and reports back.
-Best for reversible, low-blast-radius actions.
-
-</div>
-
-**Start with propose. Earn your way to execute.**
-
----
-
-# Testing Without an LLM
-
-You don't need Claude to test your server.
-
-```powershell
-'{"jsonrpc":"2.0","id":1,"method":"tools/list"}' |
-    pwsh -File ./MCPServer.ps1 -Start
+```bash
+npx @modelcontextprotocol/inspector pwsh -NoLogo -NoProfile -Command './/MCPServer.ps1 -Start'
 ```
 
-Pipe JSON-RPC in. Read responses out. Write **Pester** tests against it like any other script.
+- Visual UI for listing tools, sending requests, viewing responses
+- No client config needed — just point it at your server
 
 ---
 
@@ -607,8 +585,6 @@ Pipe JSON-RPC in. Read responses out. Write **Pester** tests against it like any
 
 - Git repo with the server + tools
 - A config snippet for their client of choice
-- Signed scripts (execution policy)
-- Version your `initialize` response so you can evolve it
 - A `README.md` showing what each tool does *and doesn't* do
 
 </div>
@@ -632,7 +608,89 @@ Pipe JSON-RPC in. Read responses out. Write **Pester** tests against it like any
 ---
 
 <!-- ============================================================ -->
-<!-- ACT 8 — CLOSE                                                 -->
+<!-- ACT 8 — MCP.SDK MODULE                                        -->
+<!-- persona: mentor, "there's a better way"                       -->
+<!-- ============================================================ -->
+
+<!-- _class: title -->
+# <span class="primary">Part 5:</span> The MCP.SDK Module
+
+---
+
+# From Scripts to a Module
+
+We built everything from scratch — now let's skip the boilerplate.
+
+<div class="secondary-list">
+
+- `Install-Module MCP.SDK`
+- Drop PowerShell scripts into a `tools/` folder
+- Comment-based help becomes your tool schema
+- `Start-McpServer` handles the rest
+
+</div>
+
+---
+
+# A Tool Is Just a Script
+
+```powershell
+<#
+.SYNOPSIS
+    Retrieves a single incident by its ID
+.DESCRIPTION
+    Loads the full record for a specific incident,
+    including all notes and metadata.
+#>
+[CmdletBinding()]
+param(
+    # ID of the incident to retrieve
+    [Parameter(Mandatory)]
+    [string]$IncidentId
+)
+```
+
+Parameters, types, and descriptions → auto-generated `inputSchema`.
+
+---
+
+# Auto-Discovery in Action
+
+```text
+my-server/
+├── tools/
+│   ├── Get-Incident.ps1
+│   ├── Search-Incidents.ps1
+│   └── Create-Incident.ps1
+└── resources/
+    └── ...
+```
+
+```powershell
+Start-McpServer -Path ./my-server -Wait
+```
+
+No `toolslist.json`. No `Invoke-Tool` switch. Just scripts.
+
+---
+
+# What the Module Handles
+
+<div class="quaternary-list">
+
+- **JSON-RPC loop** — stdio and HTTP transports
+- **Tool discovery** — scans `tools/` and builds schemas from `Get-Help`
+- **Parameter validation** — types and mandatory flags enforced
+- **Resources & Prompts** — same convention-based discovery
+
+</div>
+
+<div class="small muted center">github.com/KevinMarquette/pwsh.mcp.sdk</div>
+
+---
+
+<!-- ============================================================ -->
+<!-- ACT 9 — CLOSE                                                 -->
 <!-- ============================================================ -->
 
 # The Arc

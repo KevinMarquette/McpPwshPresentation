@@ -20,6 +20,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Ensure we run from the slides directory so relative paths resolve correctly
+Push-Location -Path $PSScriptRoot
+
 # Bootstrap dependencies
 if ($Bootstrap.IsPresent) {
   Get-PackageProvider -Name Nuget -ForceBootstrap | Out-Null
@@ -37,10 +40,16 @@ if ($Bootstrap.IsPresent) {
 
 # Execute psake task(s)
 $psakeFile = './psakefile.ps1'
-if ($PSCmdlet.ParameterSetName -eq 'Help') {
-  Get-PSakeScriptTasks -BuildFile $psakeFile |
-    Format-Table -Property Name, Description, Alias, DependsOn
-} else {
-  Invoke-Psake -BuildFile $psakeFile -TaskList $Task -NoLogo -Properties $Properties -Parameters $Parameters
-  exit ([int](-not $psake.build_success))
+try {
+  if ($PSCmdlet.ParameterSetName -eq 'Help') {
+    Get-PSakeScriptTasks -BuildFile $psakeFile |
+      Format-Table -Property Name, Description, Alias, DependsOn
+  } else {
+    Invoke-Psake -BuildFile $psakeFile -TaskList $Task -NoLogo -Properties $Properties -Parameters $Parameters
+    if (-not $psake.build_success) {
+      throw 'Build failed'
+    }
+  }
+} finally {
+  Pop-Location
 }

@@ -115,7 +115,7 @@ Before we start building, let me show you what the finished product looks like.
 
 I've got an MCP server already configured in Claude Desktop. Watch what happens when I type a prompt. The LLM decides it needs to use a tool. It sends a call to the MCP server. The server runs some PowerShell code and returns a result. The LLM reads that result and uses it to answer my question.
 
-Keep this picture in your head. We're about to build the thing on the right side of that arrow.
+Keep this picture in your head. We're about to build the server side.
 
 ---
 
@@ -368,7 +368,7 @@ Alright, moment of truth. Let's ask the LLM: "What's the weather in Seattle?"
 
 *(live demo)*
 
-Watch what happens. The LLM reads the question, looks at its available tools, decides that `Get-Weather` is the right one, calls it with `location: "Seattle"`, our PowerShell function runs, returns the data, and the LLM formats a natural-language answer from it.
+Watch what happens. The LLM reads the question, looks at its available tools, decides that `Get-Weather` is the right one, calls it with `location: "Bellevue"`, our PowerShell function runs, returns the data, and the LLM formats a natural-language answer from it.
 
 The LLM didn't run an arbitrary command. It called a specific function with a specific argument, and it got back structured data. That's the difference.
 
@@ -505,16 +505,15 @@ My advice: start with propose. Earn your way to execute. Build trust with your t
 
 ---
 
-### [Testing Without an LLM]
+### [Testing With the MCP Inspector]
 
-You don't need Claude running to test your MCP server. Remember — it's just JSON on stdin and stdout. You can pipe test data directly into it:
+You don't need an LLM running to test your MCP server. The MCP project provides an interactive Inspector tool that gives you a visual UI for testing.
 
-```powershell
-'{"jsonrpc":"2.0","id":1,"method":"tools/list"}' |
-    pwsh -File ./MCPServer.ps1 -Start
+```bash
+npx @modelcontextprotocol/inspector pwsh -File ./MCPServer.ps1 -Start
 ```
 
-Send JSON-RPC in. Read responses out. You can write Pester tests against your server the same way you'd test any other PowerShell script. Mock the functions, send requests, assert on the responses. Your MCP server is just PowerShell — test it like PowerShell.
+This launches a web UI where you can browse your server's tools, send test requests with custom inputs, and see the full JSON-RPC responses — all without configuring a client. It's the fastest way to verify your server works before wiring it up to Claude or another LLM. 
 
 ---
 
@@ -524,8 +523,6 @@ When you're ready to share your MCP server with your team, here's what the packa
 
 - A git repo with the server script and tools
 - A config snippet they can drop into their client of choice
-- Signed scripts — respect execution policy, especially in enterprise environments
-- Version your `initialize` response so you can evolve the server without breaking clients
 - A README showing what each tool does *and doesn't* do — the constraints are as important as the capabilities
 
 ---
@@ -544,7 +541,45 @@ The full spec is at modelcontextprotocol.io. I encourage you to read it — it's
 
 ---
 
-## Act 8 — Close
+## Act 8 — The MCP.SDK Module
+
+### [Part 5: The MCP.SDK Module]
+
+We just built an MCP server from scratch — the loop, the switch, the JSON-RPC plumbing. That was intentional. I wanted you to see that there's no magic. But now that you understand what's happening under the hood, let me show you how to skip the boilerplate.
+
+---
+
+### [From Scripts to a Module]
+
+There's a PowerShell module called `MCP.SDK` — you can grab it from the PowerShell Gallery right now with `Install-Module MCP.SDK`. It's also on GitHub at github.com/KevinMarquette/pwsh.mcp.sdk.
+
+The idea is simple: drop PowerShell scripts into a `tools/` folder, add comment-based help like you already do, and the module handles the rest. It reads your scripts, generates the tool list schema from your help and parameters, and runs the JSON-RPC loop for you. `Start-McpServer` is the only command you need.
+
+---
+
+### [A Tool Is Just a Script]
+
+Look at this — it's just a normal PowerShell script with comment-based help. The `.SYNOPSIS` becomes the tool title. The `.DESCRIPTION` becomes the tool description. The parameters — their names, types, mandatory flags, and help message descriptions — all become the `inputSchema` automatically. You don't write JSON. You write PowerShell, and the module does the translation.
+
+---
+
+### [Auto-Discovery in Action]
+
+Here's what a server looks like with the SDK. You have a folder with a `tools/` directory inside it, and each tool is just a `.ps1` file. No `toolslist.json` to maintain. No `Invoke-Tool` switch statement to update. You add a tool by adding a script. You remove a tool by deleting the file.
+
+Then you start it with `Start-McpServer -Path ./my-server -Wait` and it handles stdin/stdout, tool discovery, parameter validation — all of it.
+
+---
+
+### [What the Module Handles]
+
+To summarize what the module gives you: the JSON-RPC loop with both stdio and HTTP transports, automatic tool discovery from the `tools/` folder using `Get-Help`, parameter validation based on your types and mandatory flags, and the same convention-based discovery for resources and prompts.
+
+It's the production version of everything we built by hand today. The source is on GitHub if you want to see how it works or contribute.
+
+---
+
+## Act 9 — Close
 
 ### [The Arc]
 
