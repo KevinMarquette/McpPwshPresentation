@@ -125,9 +125,9 @@ function Get-Weather {
     # Mock weather data for demonstration purposes (API Call would go here)
     $weatherData = @{
         Location = $Location
-        TemperatureCelsius = Get-Random -Minimum 15 -Maximum 30
+        TemperatureCelsius = Get-Random -Minimum 3 -Maximum 14
         Condition = "Partly Cloudy, with a chance of meatballs"
-        HumidityPercent = Get-Random -Minimum 40 -Maximum 80
+        HumidityPercent = Get-Random -Minimum 52 -Maximum 84
     }
 
     return $weatherData
