@@ -1,0 +1,14 @@
+{
+    "mcpServers": {
+    "summit-demo": {
+      "command": "pwsh",
+      "args": [
+        "-NoProfile", 
+        "-NoLogo",
+        "-Command",
+        "D:\\git\\McpPwshPresentation\\SimpleMCPServer\\MCPServer.ps1",
+        "-Start"
+      ]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+[CmdletBinding(DefaultParameterSetName = 'Task')]
+param(
+  # Build task(s) to execute
+  [parameter(ParameterSetName = 'task', position = 0)]
+  [string[]]$Task = 'default',
+
+  # Bootstrap dependencies
+  [switch]$Bootstrap,
+
+  # List available build tasks
+  [parameter(ParameterSetName = 'Help')]
+  [switch]$Help,
+
+  # Optional properties to pass to psake
+  [hashtable]$Properties,
+
+  # Optional parameters to pass to psake
+  [hashtable]$Parameters
+)
+
+$ErrorActionPreference = 'Stop'
+
+# Ensure we run from the slides directory so relative paths resolve correctly
+Push-Location -Path $PSScriptRoot
+
+# Bootstrap dependencies
+if ($Bootstrap.IsPresent) {
+  Get-PackageProvider -Name Nuget -ForceBootstrap | Out-Null
+  Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+  if ((Test-Path -Path ./requirements.psd1)) {
+    if (-not (Get-Module -Name PSDepend -ListAvailable)) {
+      Install-Module -Name PSDepend -Repository PSGallery -Scope CurrentUser -Force
+    }
+    Import-Module -Name PSDepend -Verbose:$false
+    Invoke-PSDepend -Path './requirements.psd1' -Install -Import -Force -WarningAction SilentlyContinue
+  } else {
+    Write-Warning 'No [requirements.psd1] found. Skipping build dependency installation.'
+  }
+}
+
+# Execute psake task(s)
+$psakeFile = './psakefile.ps1'
+try {
+  if ($PSCmdlet.ParameterSetName -eq 'Help') {
+    Get-PSakeScriptTasks -BuildFile $psakeFile |
+      Format-Table -Property Name, Description, Alias, DependsOn
+  } else {
+    Invoke-Psake -BuildFile $psakeFile -TaskList $Task -NoLogo -Properties $Properties -Parameters $Parameters
+    if (-not $psake.build_success) {
+      throw 'Build failed'
+    }
+  }
+} finally {
+  Pop-Location
+}
